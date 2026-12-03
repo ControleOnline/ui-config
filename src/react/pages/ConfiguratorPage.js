@@ -1,9 +1,14 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Feather';
 import { useStore } from '@store';
-import { resolveThemePalette } from '@controleonline/../../src/styles/branding';
+import { api } from '@controleonline/ui-common/src/api';
+import {
+  getRuntimeMenuRoutes,
+  normalizeRuntimeMenuResponse,
+} from '@controleonline/ui-common/src/react/utils/runtimeMenu';
+import { resolveThemePalette } from '@controleonline/ui-layout/src/styles/branding';
 import { createStyles } from './ConfiguratorPage.styles';
 
 const tt = (type, key) => global.t?.t('configs', type, key);
@@ -92,9 +97,65 @@ const getConfigActions = () => [
   },
 ];
 
+// Shortcuts are dynamic: each one is a `configurator` menu (menus-people), filtered by the
+// API per profile and enabled flag. The fixed list above is only a fallback used when the
+// menu request fails; an empty response means nothing is allowed and hides every card.
+export const CONFIGURATOR_MENU_TYPE = 'configurator';
+
+export const filterConfigActions = (actions, state) =>
+  state?.status === 'error'
+    ? actions
+    : state?.status === 'ready'
+      ? actions.filter(item => state.routes.has(item.route))
+      : [];
+
+export const useConfiguratorMenu = companyId => {
+  const [state, setState] = useState({ status: 'loading', routes: new Set() });
+
+  useEffect(() => {
+    if (!companyId) {
+      setState({ status: 'loading', routes: new Set() });
+      return undefined;
+    }
+
+    let cancelled = false;
+    setState({ status: 'loading', routes: new Set() });
+
+    api
+      .fetch('menus-people', {
+        params: {
+          myCompany: companyId,
+          appType: 'MANAGER',
+          menuType: CONFIGURATOR_MENU_TYPE,
+        },
+      })
+      .then(result => {
+        if (cancelled) return;
+        if (result?.response?.success === false) {
+          setState({ status: 'error', routes: new Set() });
+          return;
+        }
+        const modules = normalizeRuntimeMenuResponse(result, {
+          appType: 'MANAGER',
+          allowFallback: false,
+        });
+        setState({ status: 'ready', routes: getRuntimeMenuRoutes(modules) });
+      })
+      .catch(() => {
+        if (!cancelled) setState({ status: 'error', routes: new Set() });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [companyId]);
+
+  return state;
+};
+
 function ActionCard({ styles, colors, label, description, icon, onPress }) {
   return (
-    <TouchableOpacity style={styles.actionCard} activeOpacity={0.9} onPress={onPress}>
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel={label} style={styles.actionCard} activeOpacity={0.9} onPress={onPress}>
       <View style={styles.actionHeader}>
         <View style={[styles.actionIconWrap, { backgroundColor: colors.cardIconBackground }]}>
           <Icon name={icon} size={18} color={colors.cardIconColor} />
@@ -106,29 +167,33 @@ function ActionCard({ styles, colors, label, description, icon, onPress }) {
   );
 }
 
-export default function ConfiguratorPage({ navigation }) {
+export default function ConfiguratorPage({ navigation, presentation = null }) {
   const peopleStore = useStore('people');
   const themeStore = useStore('theme');
   const { currentCompany } = peopleStore.getters;
   const { colors: themeColors } = themeStore.getters;
+  const menuState = useConfiguratorMenu(currentCompany?.id);
 
   const palette = useMemo(
     () =>
-      resolveThemePalette({
+      presentation?.palette || resolveThemePalette({
         ...themeColors,
         ...(currentCompany?.theme?.colors || {}),
       }),
-    [themeColors, currentCompany?.id],
+    [presentation?.palette, themeColors, currentCompany?.id],
   );
   const configuratorColors = useMemo(
     () => resolveConfiguratorColors(palette),
     [palette],
   );
   const styles = useMemo(
-    () => createStyles(configuratorColors),
-    [configuratorColors],
+    () => presentation?.styles || createStyles(configuratorColors),
+    [presentation?.styles, configuratorColors],
   );
-  const configActions = getConfigActions();
+  const configActions = filterConfigActions(getConfigActions(), menuState).map(item => ({
+    ...item,
+    ...(presentation?.actionText?.[item.route] || {}),
+  }));
 
   return (
     <SafeAreaView
@@ -140,7 +205,7 @@ export default function ConfiguratorPage({ navigation }) {
             <Icon name="sliders" size={22} color={configuratorColors.cardIconColor} />
           </View>
           <Text style={styles.heroEyebrow}>{tt('hub_eyebrow', 'configurator') || 'CONFIGURADOR'}</Text>
-          <Text style={styles.heroTitle}>{tt('hub_title', 'configurationCenter') || 'Central de configuração'}</Text>
+          <Text style={styles.heroTitle}>{presentation?.text?.title || tt('hub_title', 'configurationCenter') || 'Central de configuração'}</Text>
           <Text style={styles.heroText}>
             {tt('hub_text', 'configurationCenter') ||
               'Agrupe conexões, integrações e configurações gerais em um único lugar e deixe a home focada no que realmente precisa aparecer nela.'}
