@@ -1,0 +1,20 @@
+{
+  "version": "1.0.56",
+  "rc": 1,
+  "branch": "rc/1.0.56-rc.1",
+  "baseMaster": "9946b19e65a7832a2870ccdf8380eb9fc1609f33",
+  "baseTag": "v1.0.55",
+  "tasks": [
+    1761
+  ],
+  "taskRepository": "ControleOnline/app-community",
+  "frozen": true,
+  "repositories": {
+    "ControleOnline/ui-config": "60ab8e4762c0e886db8b1f686b3666d7fdc6a551"
+  },
+  "sources": {
+    "versão de produção v1.0.55": "9946b19e65a7832a2870ccdf8380eb9fc1609f33",
+    "staging": "f67aa0a9fe41c6fb43ba43142a5cdf8c8d767f18",
+    "dev": "9a6ba33d13c9e621f26952a736a008554e3c087e"
+  }
+}
