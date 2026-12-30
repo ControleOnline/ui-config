@@ -1,0 +1,21 @@
+{
+  "version": "1.0.58",
+  "rc": 1,
+  "branch": "rc/1.0.58-rc.1",
+  "baseMaster": "a2a708a63e1b6404f701a7bbaf30e6859392d360",
+  "baseTag": "v1.0.56",
+  "tasks": [
+    2442
+  ],
+  "taskRepository": "ControleOnline/app-community",
+  "frozen": true,
+  "repositories": {
+    "ControleOnline/ui-config": "a2a708a63e1b6404f701a7bbaf30e6859392d360"
+  },
+  "sources": {
+    "task-2442": "1191e76571b36f26804a999622ba6d44dba607df"
+  },
+  "validation": {
+    "rc1": "Kim 30/12 autorizou produção: seletor de servidor já cadastrado em Tenancies (sem senha), depende de api-platform-multi-tenancy 1.0.16-rc.1. Jest 7/7."
+  }
+}
