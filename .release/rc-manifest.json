@@ -1,21 +1,21 @@
 {
-  "version": "1.0.57",
+  "version": "1.0.58",
   "rc": 1,
-  "branch": "rc/1.0.57-rc.1",
-  "baseMaster": "3cbd1b7e4c66423ad91f362fb6eef3c1241132b2",
+  "branch": "rc/1.0.58-rc.1",
+  "baseMaster": "a2a708a63e1b6404f701a7bbaf30e6859392d360",
   "baseTag": "v1.0.56",
   "tasks": [
-    26
+    2442
   ],
-  "taskRepository": "ControleOnline/ui-config",
+  "taskRepository": "ControleOnline/app-community",
   "frozen": true,
   "repositories": {
-    "ControleOnline/ui-config": "68d23ba1557219f55690c28b92e137cd2bf9856a"
+    "ControleOnline/ui-config": "a2a708a63e1b6404f701a7bbaf30e6859392d360"
   },
   "sources": {
-    "task-26": "a9d02d63d534bf8952201348fefe3c1b74c9ef31"
+    "task-2442": "1191e76571b36f26804a999622ba6d44dba607df"
   },
   "validation": {
-    "rc1": "Pacote agents-brain-community#574 em lote (Kim 24/12): so a renomeacao agents-mcp -> agents-brain-community, sem mudanca de codigo."
+    "rc1": "Kim 30/12 autorizou produção: seletor de servidor já cadastrado em Tenancies (sem senha), depende de api-platform-multi-tenancy 1.0.16-rc.1. Jest 7/7."
   }
 }
