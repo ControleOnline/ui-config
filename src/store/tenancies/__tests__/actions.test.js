@@ -11,7 +11,7 @@ jest.mock('@controleonline/ui-common/src/api', () => ({
   },
 }));
 
-const {enqueueInstall} = require('../actions');
+const {enqueueInstall, loadServers} = require('../actions');
 
 describe('tenancies actions', () => {
   beforeEach(() => {
@@ -50,5 +50,19 @@ describe('tenancies actions', () => {
     await expect(enqueueInstall({commit}, {id: '99'})).rejects.toThrow('network down');
     expect(commit).toHaveBeenCalledWith('SET_ERROR', 'network down');
     expect(commit).toHaveBeenCalledWith('SET_SAVING', false);
+  });
+
+  test('loadServers fetches tenancies/servers and returns its items', async () => {
+    const items = [{id: 3, dbHost: 'db.internal', dbName: 'shared', tenancies: 16}];
+    mockFetch.mockResolvedValue({items});
+
+    await expect(loadServers()).resolves.toEqual(items);
+    expect(mockFetch).toHaveBeenCalledWith('tenancies/servers');
+  });
+
+  test('loadServers returns an empty list for unexpected payloads', async () => {
+    mockFetch.mockResolvedValue(null);
+
+    await expect(loadServers()).resolves.toEqual([]);
   });
 });

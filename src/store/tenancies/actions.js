@@ -1,6 +1,15 @@
 import { api } from '@controleonline/ui-common/src/api';
 
 /**
+ * Registered database servers (no secrets), so a tenancy can reuse one without
+ * re-typing its connection or password.
+ */
+export async function loadServers() {
+  const response = await api.fetch('tenancies/servers');
+  return Array.isArray(response?.items) ? response.items : [];
+}
+
+/**
  * Re-enqueue installation for a tenancy. Used by the row action on TenanciesPage.
  * List/load/save go through ui-default default actions (getItems / save).
  */
